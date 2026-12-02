@@ -3,22 +3,38 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main{
-    public static void main(String[] args){
-        Scanner scanner = new Scanner(System.in);
+    public static int vypocitejCenu(int pocet, int cenaZaKus) {
+        return pocet * cenaZaKus;
+    }
+    public static boolean jePlatneMnozstvi(int pocet) {
+        return pocet > 0;
+    }
+    public static int najdiProdukt(ArrayList<String> produkty, String produkt) {
+        return produkty.indexOf(produkt);
+    }
+    public static void nactiProdukty(String soubor,
+                                     ArrayList<String> produkty,
+                                     ArrayList<Integer> ceny) throws IOException {
 
-        ArrayList<String> produkty = new ArrayList<>();
-        ArrayList<Integer> ceny = new ArrayList<>();
-        String radek;
+        try (BufferedReader reader = new BufferedReader(new FileReader(soubor))) {
+            String radek;
 
-        //načtení ze souboru produkty (potřeba do něj doplnit údaje)
-        try{
-            BufferedReader reader = new BufferedReader(new FileReader("produkty.txt"));
             while ((radek = reader.readLine()) != null) {
                 String[] data = radek.split(";");
                 produkty.add(data[0]);
                 ceny.add(Integer.parseInt(data[1]));
             }
-            reader.close();
+        }
+    }
+    public static void main(String[] args){
+        Scanner scanner = new Scanner(System.in);
+
+        ArrayList<String> produkty = new ArrayList<>();
+        ArrayList<Integer> ceny = new ArrayList<>();
+
+        // Načtení produktů ze souboru
+        try {
+            nactiProdukty("produkty.txt", produkty, ceny);
         } catch (IOException e) {
             System.out.println("Chyba při čtení souboru");
         }
@@ -40,7 +56,7 @@ public class Main{
             while(true){
                 System.out.println("Zadejte jméno produktu: ");
                 produkt = scanner.nextLine().trim().toLowerCase();
-                index = produkty.indexOf(produkt);
+                index = najdiProdukt(produkty, produkt);
                 if (index == -1) {
                     System.out.println("Neznámý produkt");
                     break;
@@ -49,7 +65,7 @@ public class Main{
                 System.out.println("Zadejte množství produktu: ");
                 try{
                     pocet = Integer.parseInt(scanner.nextLine());
-                    if (pocet < 1) {
+                    if (!jePlatneMnozstvi(pocet)) {
                         System.out.println("Neznámé množství");
                         break;
                     }
@@ -58,7 +74,7 @@ public class Main{
                     break;
                 }
 
-                writer.write(produkt + " - " + pocet + "x" + ceny.get(index) + " - " + pocet*ceny.get(index) + " Kč");
+                writer.write(produkt + " - " + pocet + "x" + ceny.get(index) + " - " + vypocitejCenu(pocet, ceny.get(index)) + " Kč");
                 writer.newLine();
 
                 System.out.println("Pro dokončení nákupu napište konec / Pro pokračování v nákupu stiskněte jinou klávesu");
